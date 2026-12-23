@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<title>逐站</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="逐站">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="fonts/noto-serif.css">
+<link rel="stylesheet" href="fonts/lxgw.css">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="v7.css">
+<noscript><style>.view{display:block !important} .side-nav,.bottom-tabs,.topbar,.drawer-mask{display:none !important} main{opacity:1 !important}</style></noscript>
+<style id="splash-style">
+/* ══ 开屏动画 v6.24 回退初始版「路线点亮」 ══ */
+#app-splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #F4F1EA; color: #1C1917; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  transition: opacity .18s ease, visibility .18s ease; }
+#app-splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
+.sp-glow { position: absolute; left: 50%; top: 44%; width: 320px; height: 320px; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(228, 87, 46, .18) 0%, rgba(228, 87, 46, 0) 68%); animation: spGlow 2.2s ease-in-out both; }
+@keyframes spGlow { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 40% { opacity: 1; } 100% { opacity: .75; transform: translate(-50%, -50%) scale(1.12); } }
+.sp-logo { width: 112px; height: 112px; filter: drop-shadow(0 14px 28px rgba(28, 25, 23, .22)); animation: spLogoIn .55s cubic-bezier(.2, .8, .2, 1) both; }
+.sp-logo svg { width: 100%; height: 100%; display: block; }
+@keyframes spLogoIn { 0% { opacity: 0; transform: translateY(10px) scale(.82); } 100% { opacity: 1; transform: none; } }
+.sp-route { stroke-dasharray: 100; stroke-dashoffset: 100; animation: spDraw .55s ease .42s forwards; }
+@keyframes spDraw { to { stroke-dashoffset: 0; } }
+.sp-dot1, .sp-dot2 { transform-box: fill-box; transform-origin: center; animation: spPop .32s cubic-bezier(.3, 1.7, .5, 1) both; }
+.sp-dot1 { animation-delay: .5s; }
+.sp-dot2 { animation-delay: .74s; }
+@keyframes spPop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.sp-dest { transform-box: fill-box; transform-origin: center; animation: spPop .34s cubic-bezier(.3, 1.7, .5, 1) 1.0s both; }
+.sp-check { stroke-dasharray: 100; stroke-dashoffset: 100; animation: spDraw .38s ease 1.16s forwards; }
+.sp-star1, .sp-star2 { opacity: 0; animation: spUp .45s ease 1.42s both; }
+.sp-name { margin-top: 24px; font-size: 24px; font-weight: 800; letter-spacing: 3px; color: #1C1917; animation: spUp .55s ease .92s both; }
+.sp-sub { margin-top: 9px; font-size: 12.5px; letter-spacing: 4px; color: #8A8178; animation: spUp .55s ease 1.18s both; }
+@keyframes spUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
+.sp-bar { margin-top: 30px; width: 88px; height: 3px; border-radius: 3px; background: rgba(28, 25, 23, .08); overflow: hidden; animation: spUp .5s ease 1.25s both; }
+.sp-bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: #E4572E; animation: spBar 1.15s ease 1.3s both; }
+@keyframes spBar { 0% { transform: translateX(-110%); } 60% { transform: translateX(90%); } 100% { transform: translateX(30%); } }
+@media (prefers-reduced-motion: reduce) {
+  #app-splash, body.loaded main { transition: none !important; }
+  .view.active { animation: none !important; }
+  #app-splash * { animation: none !important; }
+  .sp-route, .sp-check { stroke-dashoffset: 0 !important; }
+  .sp-bar { display: none; }
+}
+</style>
+
+
+
+
+<style id="pwa-ios">
+/* iOS PWA 适配：输入框 16px 防 Safari 聚焦自动放大；安全区已由 env() 处理 */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea { font-size: 16px !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="app-splash" aria-hidden="true">
+  <div class="sp-glow"></div>
+  <div class="sp-logo">
+    <svg viewBox="0 0 512 512">
+      <defs>
+        <linearGradient id="spg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFB03A"/><stop offset="0.30" stop-color="#FF6A3D"/><stop offset="0.58" stop-color="#FF3D7F"/><stop offset="0.80" stop-color="#B24EFF"/><stop offset="1" stop-color="#7C5CFF"/>
+        </linearGradient>
+        <radialGradient id="spsun" cx="0.74" cy="0.24" r="0.34"><stop offset="0" stop-color="#FFE496" stop-opacity="0.9"/><stop offset="1" stop-color="#FFE496" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sppin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB03A"/><stop offset="0.55" stop-color="#FF4D7E"/><stop offset="1" stop-color="#8C5CFF"/></linearGradient>
+        <clipPath id="spc"><rect width="512" height="512" rx="118"/></clipPath>
+      </defs>
+      <g clip-path="url(#spc)">
+        <rect width="512" height="512" fill="url(#spg)"/>
+        <rect width="512" height="512" fill="url(#spsun)"/>
+        <ellipse cx="120" cy="-40" rx="300" ry="260" fill="#ffffff" opacity="0.10"/>
+      </g>
+      <path class="sp-route" d="M131 380 C215 345 165 224 260 231 C320 235 295 165 341 150" fill="none" stroke="#ffffff" stroke-width="42" stroke-linecap="round" pathLength="100"/>
+      <circle class="sp-dot1" cx="131" cy="380" r="30" fill="#ffffff"/>
+      <circle class="sp-dot2" cx="260" cy="231" r="17" fill="#ffffff" opacity="0.92"/>
+      <g class="sp-dest">
+        <path d="M341 150 m-59 0 a59 59 0 1 1 118 0 c0 44 -40 66 -59 92 c-19 -26 -59 -48 -59 -92 z" fill="#ffffff"/>
+        <circle cx="341" cy="150" r="30" fill="url(#sppin)"/>
+      </g>
+      <path class="sp-check" d="M328 151 l9 10 16 -18" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/>
+      <path class="sp-star1" d="M116 153 l6 15 15 6 -15 6 -6 15 -6 -15 -15 -6 15 -6 z" fill="#FFECAA"/>
+      <path class="sp-star2" d="M412 300 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#ffffff" opacity="0.9"/>
+    </svg>
+  </div>
+  <div class="sp-name">逐站</div>
+  <div class="sp-sub">逐梦出发，站站抵达</div>
+  <div class="sp-bar"><i></i></div>
+</div>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" aria-label="菜单">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>
+  </button>
+  <button type="button" id="about-back" class="v7-about-back" aria-label="返回设置" hidden><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <button type="button" id="changelog-back" class="v7-about-back" aria-label="返回关于逐站" hidden><svg class="ic ic-16" aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <div class="topbar-title" id="topbar-title" title="回到我的行程">逐站</div>
+  <div class="topbar-trip" id="topbar-trip"></div>
+</header>
+
+<div id="app">
+  <div class="drawer-mask" id="drawer-mask"></div>
+  <aside class="side-nav" id="side-nav">
+    <button class="side-close" id="side-close" aria-label="关闭">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <div class="brand">
+      <img src="icon.svg" alt="" class="brand-icon">
+      <div>
+        <div class="brand-name">逐站</div>
+        <div class="brand-sub" id="brand-trip">行程加载中…</div>
+      </div>
+    </div>
+
+    <div class="side-group">我的行程</div>
+    <button class="side-item" data-tab="trips">
+      <svg viewBox="0 0 24 24"><path d="M6 3.5h9.5L19 7v13.5H6z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M9 11h6M9 14.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+      我的行程</button>
+    <div class="side-current" id="side-current-trip">没有行程</div>
+
+    <div class="side-group">管理</div>
+    <button class="side-item" data-tab="budget">
+      <svg viewBox="0 0 24 24"><rect x="3.6" y="6" width="16.8" height="12" rx="2.8" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M6.8 9.4h.01M17.2 14.6h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg>
+      预算</button>
+    <button class="side-item" data-tab="materials">
+      <svg viewBox="0 0 24 24"><path d="M5.2 5.6A2.6 2.6 0 0 1 7.8 3H19v16.4H7.8a2.6 2.6 0 0 1-2.6-2.6z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/><path d="M5.2 16.8a2.6 2.6 0 0 1 2.6-2.6H19" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+      资料</button>
+    <button class="side-item" data-tab="settings">
+      <svg viewBox="0 0 24 24"><path d="M4 7h9.6M17.4 7H20M4 12h3.6M11.4 12H20M4 17h11.4M19.2 17H20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><circle cx="15.6" cy="7" r="1.9" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="9.6" cy="12" r="1.9" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="17.4" cy="17" r="1.9" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+      设置</button>
+
+    <div class="side-foot">
+      <div class="side-ver" id="side-ver">开发版 v6.11 · 本地数据 · 离线可用</div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <section id="view-trips" class="view active"></section>
+    <section id="view-overview" class="view"></section>
+    <section id="view-schedule" class="view"></section>
+    <section id="view-map" class="view"></section>
+    <section id="view-record" class="view"></section>
+    <section id="view-booking" class="view"></section>
+    <section id="view-budget" class="view"></section>
+    <section id="view-materials" class="view"></section>
+    <section id="view-settings" class="view"></section>
+    <section id="view-about" class="view" aria-label="关于逐站"></section>
+    <section id="view-changelog" class="view" aria-label="功能介绍"></section>
+    <section id="view-new" class="view"></section>
+  </main>
+
+  <nav class="bottom-tabs" id="bottom-tabs">
+    <button class="tab" data-tab="overview"><svg class="ic ic-24"><use href="#i-today"/></svg><span>今天</span></button>
+    <button class="tab" data-tab="schedule"><svg class="ic ic-24"><use href="#i-map"/></svg><span>行程</span></button>
+    <button class="tab" data-tab="record"><svg class="ic ic-24"><use href="#i-record"/></svg><span>记录</span></button>
+    <button class="tab" data-tab="booking"><svg class="ic ic-24"><use href="#i-ticket"/></svg><span>预订</span></button>
+  </nav>
+</div>
+
+<div id="consent-mask" class="v7-sheet-mask" style="display:none">
+  <div class="v7-sheet" role="dialog" aria-modal="true">
+    <div class="v7-sheet-h"></div>
+    <div class="v7-sheet-title">使用前请阅读并同意</div>
+    <div class="v7-about-body"><p>逐站是本地优先的离线应用：行程、账单、清单、日记、照片只保存在本机。</p><p>仅在使用天气、地图、AI、云备份或局域网同步时，才会向对应服务发送必要数据。详情见「设置 → 关于逐站 → 隐私政策 / 用户协议」。</p></div>
+    <div class="sync-row" style="margin-top:10px"><button type="button" class="v7-btn-primary" id="consent-agree">同意并继续</button><button type="button" class="bk-tick" id="consent-decline">拒绝并退出</button></div>
+  </div>
+</div>
+<script>/* PWA：无原生桥时模拟客户模式（不暴露调试钩子；各原生功能按各自桥存在性自动降级） */
+window.AndroidApp = window.AndroidApp || { devMode: function () { return false; } };</script>
+<script src="bootstrap.js"></script>
+<script src="core.js"></script>
+<script src="ai-client.js"></script>
+<script src="build.js"></script>
+<script src="data.js"></script>
+<script src="kb-data.js"></script>
+<script src="leaflet.js"></script>
+<script src="map.js"></script>
+<script src="v7-icons.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="pwa-notice.js"></script>
+</body>
+</html>

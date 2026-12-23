@@ -1,0 +1,90 @@
+[
+  {
+    "package": "mammoth",
+    "version": "1.8.0",
+    "source": "https://registry.npmjs.org/mammoth/-/mammoth-1.8.0.tgz",
+    "file": "mammoth/mammoth.browser.min.js",
+    "sha256": "deb07bf230d1cb3e190bc5adc6743f35c6531b6571d1e5469b24f452a7f0f4ab",
+    "bytes": 642194
+  },
+  {
+    "package": "mammoth",
+    "version": "1.8.0",
+    "source": "https://registry.npmjs.org/mammoth/-/mammoth-1.8.0.tgz",
+    "file": "mammoth/LICENSE",
+    "sha256": "6663bbd049205d38a496ccacb412a151980b444627d38de218b3b809aef330f1",
+    "bytes": 1307
+  },
+  {
+    "package": "pdfjs-dist",
+    "version": "4.10.38",
+    "source": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-4.10.38.tgz",
+    "file": "pdfjs-dist/legacy/build/pdf.mjs",
+    "sha256": "081d3b6f426d38a8029766f8839f505e9cbf2c81a71d62c26eada142e6c21ae4",
+    "bytes": 801811
+  },
+  {
+    "package": "pdfjs-dist",
+    "version": "4.10.38",
+    "source": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-4.10.38.tgz",
+    "file": "pdfjs-dist/legacy/build/pdf.worker.mjs",
+    "sha256": "5e9f76bd5e65fbd1602b29fc50e50490aeeacd34a715b2282b73f7e8029242e0",
+    "bytes": 2346450
+  },
+  {
+    "package": "pdfjs-dist",
+    "version": "4.10.38",
+    "source": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-4.10.38.tgz",
+    "file": "pdfjs-dist/LICENSE",
+    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "bytes": 10174
+  },
+  {
+    "package": "tesseract.js",
+    "version": "5.1.1",
+    "source": "https://registry.npmjs.org/tesseract.js/-/tesseract.js-5.1.1.tgz",
+    "file": "tesseract.js/dist/tesseract.min.js",
+    "sha256": "a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8",
+    "bytes": 66695
+  },
+  {
+    "package": "tesseract.js",
+    "version": "5.1.1",
+    "source": "https://registry.npmjs.org/tesseract.js/-/tesseract.js-5.1.1.tgz",
+    "file": "tesseract.js/dist/worker.min.js",
+    "sha256": "aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc",
+    "bytes": 123724
+  },
+  {
+    "package": "tesseract.js-core",
+    "version": "5.1.1",
+    "source": "https://registry.npmjs.org/tesseract.js-core/-/tesseract.js-core-5.1.1.tgz",
+    "file": "tesseract.js-core/tesseract-core-lstm.wasm.js",
+    "sha256": "8f04aa0cc81e7bde33f80e92fa01a7a665f0b4884d098acf5de9c7104a11dfaa",
+    "bytes": 3938277
+  },
+  {
+    "package": "tesseract.js-core",
+    "version": "5.1.1",
+    "source": "https://registry.npmjs.org/tesseract.js-core/-/tesseract.js-core-5.1.1.tgz",
+    "file": "tesseract.js-core/tesseract-core-lstm.wasm",
+    "sha256": "5db58ea4d1bd4256be81e8ae3b4fa226c4625dfba1850b1b3308dbf3700e9929",
+    "bytes": 2859424
+  },
+  {
+    "package": "tesseract.js-core",
+    "version": "5.1.1",
+    "source": "https://registry.npmjs.org/tesseract.js-core/-/tesseract.js-core-5.1.1.tgz",
+    "file": "tesseract.js-core/LICENSE",
+    "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+    "bytes": 11358
+  },
+  {
+    "package": "@tesseract.js-data/chi_sim",
+    "version": "1.0.0",
+    "source": "https://registry.npmjs.org/@tesseract.js-data/chi_sim/-/chi_sim-1.0.0.tgz",
+    "file": "chi_sim/4.0.0_best_int/chi_sim.traineddata.gz",
+    "sha256": "b8a23f10c7de500891eb458a8adc9cc58ab7f242f08b7d149f5e9aea4ad5db7c",
+    "bytes": 1718768
+  }
+]
