@@ -99,6 +99,33 @@
       try { listener(key); } catch (_) { /* Do not turn a committed write into a failure. */ }
     }
   }
+  // Backups must fail visibly on a database error. Read all keys in one
+  // transaction, optionally replacing them and returning the undo image.
+  async function kvSnapshot(keys, replacements) {
+    const before = new Map();
+    await kvTransaction(replacements ? 'readwrite' : 'readonly', store => {
+      for (const k of keys) {
+        const req = store.get(k);
+        req.onsuccess = () => {
+          const row = req.result;
+          let value = row?.v;
+          if (!row && legacyKey(k)) {
+            try {
+              const raw = root.localStorage.getItem(k);
+              if (raw != null) value = JSON.parse(raw);
+            } catch (_) { store.transaction.abort(); return; }
+          }
+          before.set(k, value);
+        };
+        if (replacements) {
+          const v = replacements.get(k);
+          store.put(v === undefined ? {k, deleted:true} : {k, v});
+        }
+      }
+    });
+    if (replacements) for (const k of before.keys()) committed(k);
+    return before;
+  }
   function kvSet(k, v) {
     return kvTransaction('readwrite', store => { store.put({k, v}); }).then(() => committed(k));
   }
@@ -112,7 +139,7 @@
   root.Store = {
     // 删除中的 versionchange 会关闭现有连接。阻止旧页面的异步回调再次建库。
     beginWipe() { wiping = true; },
-    open, kvGet, kvSet, kvDel, onKvChange,
+    open, kvSnapshot, kvGet, kvSet, kvDel, onKvChange,
     put: (rec) => tx('readwrite', (s) => s.put(rec)),
     del: (id) => tx('readwrite', (s) => s.delete(id)),
     get: (id) => tx('readonly', (s) => s.get(id)),

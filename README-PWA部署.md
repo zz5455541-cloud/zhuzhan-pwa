@@ -4,7 +4,7 @@
 > 不走 App Store、不需要证书签名、不需要 Mac/Xcode。
 
 ## 一、目录里是什么（26 项 + fonts/vendor，约 31MB）
-- 9.2.1 纯净版 Web 资源（app.js / map.js / store.js / ai-client.js / v7.css / style.css / data.js / kb-data.js / 图标 / manifest）
+- 9.2.19 纯净版 Web 资源（app.js / map.js / store.js / ai-client.js / v7.css / style.css / data.js / kb-data.js / 图标 / manifest）
 - `sw.js`：Service Worker（缓存版本 `travel-shell-v9.2.1`；预缓存核心 + OCR/PDF/docx vendor）
 - `fonts/`、`vendor/`：字体与离线 OCR/PDF/Word 引擎
 - `index.html` 里注入了一行 PWA 用的 shim：无原生桥时模拟客户模式（`AndroidApp.devMode() => false`，不暴露调试钩子）；各原生功能按「对应桥是否存在」自动降级
@@ -29,7 +29,7 @@
 - 当天勾选「今天不再提示」后当天不再弹；想再看清掉 localStorage `travel-app-pwa-notice-date` 即可
 
 ## 三、部署步骤
-1. 把本目录（`travel-app-pwa-9.2.1`）全部内容上传到一个 HTTPS 静态站点（根目录）
+1. 把本目录（`travel-app-pwa-9.2.19`）全部内容上传到一个 HTTPS 静态站点（根目录）
 2. iPhone Safari 打开 `https://你的域名/index.html` → 等页面加载完 → 分享按钮 → 「添加到主屏幕」
 3. 从主屏图标打开（第一次打开后 SW 会缓存资源，之后可离线）
 4. AI：设置 → AI 助手 → 填 key（保存在本机浏览器）；地图：设置 → 地图底图 → 天地图 tk 或自定义瓦片 URL

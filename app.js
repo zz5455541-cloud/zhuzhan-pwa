@@ -267,7 +267,7 @@
       '提醒': 'Reminders', '出发前通知（安卓）': 'Departure alerts (Android)', '开启提醒': 'Turn on',
       '✓ 已开启': '✓ On', '提前': 'Lead', '立即同步': 'Sync now',
       '关闭状态': 'Off', '已为未来 21 天内的站点设置提醒（开机自动恢复）': 'Reminders set for stops in the next 21 days (restored after reboot)',
-      '（仅安卓 App 支持通知；网页版没有）': ' (Android app only; web version has no notifications)',
+      '（通知请使用 Android 或 iOS App）': ' (Notifications require the Android or iOS app)',
       '下一站': 'Next', '进行中': 'Ongoing', '还没开始': 'Not started', '今天最后一站了': 'Last stop today',
       '打开今天的日程': "Open today's schedule", '分钟': 'min', '分钟后': ' min later',
       '今天 ·': 'Today ·', '分类统计': 'Spending by category', '按类别汇总': 'grouped by category',
@@ -577,7 +577,7 @@
       "已备份到云端": "Backed up to the cloud",
       "正在下载备份…": "Downloading backup…",
       "云端备份已恢复": "Cloud backup restored",
-      "仅安卓 App 支持云备份": "Cloud backup requires the Android app",
+      "云备份请使用 Android 或 iOS App": "Cloud backup requires the Android or iOS app",
       "备份格式或版本不支持": "Unsupported backup format or version",
       "备份含重复行程名": "Duplicate trip names in backup",
       "导入备份": "Import backup",
@@ -585,11 +585,11 @@
       "备份已导入": "Backup imported",
       "文件读取失败": "Could not read file",
       "没有通知权限——请在系统设置里允许「逐站」发通知": "Allow notifications for Zhuzhan in system settings",
-      "备份文件为「逐站-全部备份.json」（含行程、账单、清单；不含照片与 AI Key）。恢复会替换同名行程，可撤销。坚果云请在「账号信息 → 安全选项」生成应用密码。密码明文保存在本机。": "The backup file 逐站-全部备份.json contains trips, expenses and lists. Photos and AI keys are excluded. Restoring replaces trips with the same name and can be undone. For Nutstore, create an app password under Account information → Security options. The password is stored in plain text on this device.",
+      "备份文件为「逐站-全部备份.json」（含行程、账单、清单、日记、体检和照片索引，不含照片与 AI Key）。照片原文件需另存。恢复会替换同名行程，可撤销。坚果云请在「账号信息 → 安全选项」生成应用密码。密码明文保存在本机。": "The backup file 逐站-全部备份.json contains trips, expenses, lists, journals, pre-trip checks and photo references. Save photos separately. AI keys are excluded. Restoring replaces trips with the same name and can be undone. For Nutstore, create an app password under Account information → Security options. The password is stored in plain text on this device.",
       // 外观与设置
       "暖调": "Warm",
       "暖灰底 + 陶土橘 · 默认": "Warm gray with terracotta · Default",
-      "2 款 · 点击即时切换": "2 styles · Tap to switch",
+      "3 款 · 点击即时切换": "3 styles · Tap to switch",
       "浅色 / 深色在「外观」里调；保留「暖调」与「极简」两套。": "Choose light or dark mode under Appearance. Styles available: Warm and Minimal.",
       "宋体": "Song",
       "楷体 · 霞鹜文楷": "Kai · LXGW WenKai",
@@ -602,7 +602,7 @@
       "天地图 key（tk）": "Tianditu key (tk)",
       "地图数据版权归相应服务商。离线不再下载瓦片：行程页 → 离线地图 → 生成「线路示意图」。": "Map data belongs to its providers. Offline tile downloads are disabled. Go to Trips → Offline map to create a route diagram.",
       "为合规不再下载地图瓦片。离线时用「线路示意图」：点位、编号与按天路线都在，可保存成图片随时看。": "Tile downloads are disabled for compliance. Save a route diagram with numbered stops and daily routes for offline use.",
-      "安卓 Key 使用系统 Keystore 加密保存，网页仅本次有效。请求直连你指定的 HTTPS 服务商。更换地址需重填 Key。": "Android encrypts the key using the system Keystore. On the web it lasts for this session only. Requests go directly to your HTTPS provider. Re-enter the key when changing endpoints.",
+      "安卓 Key 使用系统 Keystore 加密保存。请求直连你指定的 HTTPS 服务商。更换地址需重填 Key。": "Android encrypts the key using the system Keystore. Requests go directly to your HTTPS provider. Re-enter the key when changing endpoints.",
       "逐站不提供模型、Key 或中转。识别内容将发往你选的服务商，费用和隐私规则请查看其控制台。": "Zhuzhan provides no models, keys or relay service. Content goes to your selected provider. Check its console for pricing and privacy terms.",
       "豆包：模型栏填「模型 ID」（带日期后缀，如 doubao-seed-2-1-lite-260915）或接入点 ep-…，不是展示名。": "Doubao: Enter a dated model ID such as doubao-seed-2-1-lite-260915 or an ep-… endpoint ID instead of the display name.",
       "Kimi k3 等推理模型不支持 temperature，App 会自动省略。": "The app omits temperature for reasoning models such as Kimi k3 that do not support it.",
@@ -828,8 +828,8 @@
 
   // ── 撤销栈（编辑行程改动都能撤回） ─────────────
   const undoStack = [];
-  function pushUndo(label) {
-    const entry={snapshot:localStorage.snapshot(),label:label||''};
+  function pushUndo(label, snapshot = localStorage.snapshot(), extras = null) {
+    const entry={snapshot,extras,label:label||''};
     undoStack.push(entry);
     queueMicrotask(()=>{entry.after=localStorage.snapshot();});
     if(undoStack.length>20)undoStack.shift();
@@ -843,13 +843,22 @@
     d.querySelector('button').addEventListener('click', () => { d.classList.remove('on'); try { if (fn) fn(); } catch (e) { /* 忽略 */ } setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 260); });
     v7SnackTimer = setTimeout(() => { d.classList.remove('on'); setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 260); }, 5000);
   }
-  function undo() {
+  async function undo() {
+    if (restoring) return;
     const u=undoStack[undoStack.length-1];if(!u)return;
     undoStack.pop();
     const current=localStorage.snapshot();
     if(u.after&&Object.keys({...current,...u.after}).some(k=>current[k]!==u.after[k]&&!k.endsWith('trips'))&&
        !confirm('撤销会同时恢复当时的账本、清单及笔记。继续？')){undoStack.push(u);return;}
-    localStorage.restore(u.snapshot);Object.assign(tripsData,tripsLoad());
+    try {
+      if (u.extras) {
+        if (!confirm('同时撤销导入的日记、体检和照片索引？导入后对这些记录的修改也会撤销。')) {
+          undoStack.push(u); return;
+        }
+        await restoreRecords(u.extras, () => localStorage.restore(u.snapshot));
+      } else localStorage.restore(u.snapshot);
+    } catch (e) { undoStack.push(u); alert('撤销失败：' + e.message); return; }
+    Object.assign(tripsData,tripsLoad());
     if(u.chatRename)moveTodayChat(u.chatRename.to,u.chatRename.from);
     if(u.chat?.raw!=null){
       try{localStorage.setItem(chatKey(u.chat.name),u.chat.raw);}
@@ -1058,8 +1067,9 @@
     }
     alert('已推送 ' + ok + ' 个行程到电脑' + (fail ? '，' + fail + ' 个失败' : ''));
   }
-  function exportAllBackup() {
-    saveDownload(backupJson(),'逐站-全部备份.json');
+  async function exportAllBackup() {
+    try { saveDownload(await backupJson(),'逐站-全部备份.json'); }
+    catch (e) { alert('备份失败：' + e.message); }
   }
 
   // 断网/恢复时刷新同步状态显示
@@ -2579,6 +2589,25 @@
     panelOpen=open;
     try{localStorage.setItem(panelKey,open?'1':'0');}catch(e){v7Toast('无法保存展开状态');}
   }
+  function renderAiMarkdown(text) {
+    const lines = esc(text).replace(/\r\n?/g, '\n').split('\n');
+    const inline = line => line.replace(/`([^`]+)`|\*\*([^*]+)\*\*/g,
+      (_, code, bold) => code != null ? '<code>' + code + '</code>' : '<strong>' + bold + '</strong>');
+    let html = '', list = false;
+    lines.forEach((line, i) => {
+      const bullet = /^\s*[-•]\s+(.+)$/.exec(line);
+      if (bullet) {
+        if (!list) html += '<ul>';
+        html += '<li>' + inline(bullet[1]) + '</li>';
+      } else {
+        if (list) html += '</ul>';
+        else if (i) html += '<br>';
+        html += inline(line);
+      }
+      list = !!bullet;
+    });
+    return html + (list ? '</ul>' : '');
+  }
   function renderTodayChat(c){
     const card=$('#ai-chat-panel');
     if(!card||TRIP?.name!==c.name||todayChats.get(c.name)!==c)return;
@@ -2588,7 +2617,7 @@
     if(!panelOpen){
       card.innerHTML=title+'<div class="sync-row"><button class="bk-tick" id="ai-summary-btn">生成今日建议</button></div>';
     }else{
-      const rows=c.history.map(m=>'<div class="v7-ai-message v7-ai-'+m.role+'"><b>'+(m.role==='user'?'我':'AI')+'</b>'+esc(m.content)+'</div>').join('');
+      const rows=c.history.map(m=>'<div class="v7-ai-message v7-ai-'+(m.role==='user'?'user':'assistant')+'"><b>'+(m.role==='user'?'我':'AI')+'</b>'+(m.role==='assistant'?renderAiMarkdown(m.content):esc(m.content))+'</div>').join('');
       card.innerHTML=title+
         '<div class="v7-ai-chips">'+[['ai-budget-advice','预算建议'],['ai-route-advice','路线建议'],['ai-summary-btn','今日建议']].map(([id,label])=>
           '<button type="button" id="'+id+'"'+disabled+'>'+label+'</button>').join('')+'</div>'+
@@ -2937,7 +2966,11 @@
     return {};
   }
   async function saveObject(key, value) {
-    try { await Store.kvSet(key, value); } catch (_) { /* Keep the current view usable. */ }
+    try { await Store.kvSet(key, value); }
+    catch (_) {
+      if (key.startsWith('travel-app-health-') || key.startsWith('travel-app-journal-'))
+        alert('日记或体检未能保存，本次修改不会进入备份。请检查存储空间并重试。');
+    }
   }
 
   // ── v8.2 · 出发前体检 ─────────────────────────────────
@@ -3092,7 +3125,18 @@
   function loadThumb(img) {
     const id = img.dataset.photoId;
     Store.get(id).then(rec => {
-      if (!rec?.blob || !img.isConnected) { img.remove(); return; }
+      if (!img.isConnected) return;
+      if (!rec?.blob) {
+        const box = img.parentElement;
+        img.remove();
+        if (box && !box.querySelector('.photo-missing')) {
+          const hint = document.createElement('span');
+          hint.className = 'm-sub photo-missing';
+          hint.textContent = '部分照片仅有索引，请另行添加原图。';
+          box.appendChild(hint);
+        }
+        return;
+      }
       const url = URL.createObjectURL(rec.blob);
       img.onload = img.onerror = () => URL.revokeObjectURL(url);
       img.src = url;
@@ -3130,10 +3174,10 @@
   function openFootMap() {
     const pts = [];
     tripsData.items.forEach((t, ti) => {
-      let geo = null;
+      let geo = null, sourceStop = null;
       if (t.geoCity && isFinite(Number(t.geoCity.lat)) && isFinite(Number(t.geoCity.lng))) geo = t.geoCity.lng + ',' + t.geoCity.lat;
-      if (!geo) { for (const d of t.days || []) for (const s of d.stops || []) if (s.geo) { geo = String(s.geo).split(',').slice(0, 2).join(','); break; } if (!geo) return; }
-      pts.push({ trip: t, ti: ti, geo: geo });
+      if (!geo) { for (const d of t.days || []) for (const s of d.stops || []) if (s.geo) { sourceStop = s; geo = String(s.geo).split(',').slice(0, 2).join(','); break; } if (!geo) return; }
+      pts.push({ trip: t, ti: ti, geo: geo, sourceStop });
     });
     if (!pts.length) { v7Toast('行程还没有坐标——先到「行程」页自动定位'); return; }
     const mask = document.createElement('div'); mask.className = 'v7-sheet-mask'; mask.id = 'v7-foot-mask';
@@ -3158,9 +3202,10 @@
           const lng = Number(parts[0]), lat = Number(parts[1]);
           if (!isFinite(lat) || !isFinite(lng)) return;
           const ic = L.divIcon({ className: 'v7-foot-mk', html: '<span>' + (p.ti + 1) + '</span>', iconSize: [26, 26], iconAnchor: [13, 13] });
-          const m = L.marker([lat, lng], { icon: ic }).addTo(map);
+          const point = MapKit.stopProjector(p.trip)(p.sourceStop, lat, lng);
+          const m = L.marker(point, { icon: ic }).addTo(map);
           m.bindPopup('<b>' + esc(p.trip.name) + '</b><br>' + (p.trip.days || []).length + ' 天 · ' + (p.trip.days || []).reduce((a, d) => a + (d.stops || []).length, 0) + ' 站');
-          marks.push([lat, lng]);
+          marks.push(point);
         });
         if (marks.length > 1) map.fitBounds(marks, { padding: [24, 24], ...(lowEnd ? {animate:false} : {}) }); else if (marks.length === 1) map.setView(marks[0], 10, lowEnd ? {animate:false} : undefined);
         setTimeout(() => { try { map.invalidateSize(); } catch (e) { /* 忽略 */ } }, 300);
@@ -3261,7 +3306,13 @@
         const h = health; const it = h.list[Number(inp.dataset.k)];
         if (it) {
           it.done = inp.checked;
-          inp.closest('.v8-health-row').querySelector('span').classList.toggle('v8-health-done', it.done);
+          const row = inp.closest('.v8-health-row');
+          if (row) { row.classList.toggle('done', it.done); const nm = row.querySelector('.v8-health-name'); if (nm) nm.classList.toggle('v8-health-done', it.done); }
+          try {
+            const done = h.list.filter((x) => x.done).length, total = h.list.length;
+            const t = hc.querySelector('#health-prog-t'); if (t) t.textContent = done + ' / ' + total + ' 已完成';
+            const f = hc.querySelector('#health-prog-fill'); if (f) f.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+          } catch (e2) { /* 忽略 */ }
           await healthSave(ownerName, h);
         }
       }));
@@ -3294,9 +3345,10 @@
     const t = TRIP; if (!t) return '';
     const tday = todayStr();
     if (!(t.days || []).some((d) => String(d.date) >= tday)) return '';
-    const rows = h.list.map((it, k) => '<label class="v8-health-row"><input type="checkbox" data-k="' + k + '"' + (it.done ? ' checked' : '') + '><span class="' + (it.done ? 'v8-health-done' : '') + '">' + esc(it.name) + '</span>' + (it.why ? '<small>' + esc(it.why) + '</small>' : '') + '</label>').join('');
-    const last = h.at ? (' · 上次 AI 检查 ' + String(h.at).slice(5, 16)) : '';
-    return '<div class="card" id="v8-health-card"><h2>出发前体检<span class="hint">' + h.list.length + ' 项' + last + '</span><button type="button" class="bk-tick ai-mini" id="health-gen">AI 检查</button></h2>' + rows + '<div class="m-sub" id="health-note" style="margin-top:6px">' + esc(h.note || '票/酒店/证件/预约/保险，出发前逐项确认。') + '</div></div>';
+    const doneN = h.list.filter((x) => x.done).length; const totalN = h.list.length; const pct = totalN ? Math.round(doneN / totalN * 100) : 0;
+    const rows = h.list.map((it, k) => '<label class="v8-health-row' + (it.done ? ' done' : '') + '"><input type="checkbox" data-k="' + k + '"' + (it.done ? ' checked' : '') + '><span class="v8-health-txt"><span class="v8-health-name' + (it.done ? ' v8-health-done' : '') + '">' + esc(it.name) + '</span>' + (it.why ? '<small>' + esc(it.why) + '</small>' : '') + '</span></label>').join('');
+    const last = h.at ? (' · 上次 AI 检查 ' + esc(String(h.at).slice(5, 16))) : '';
+    return '<div class="card" id="v8-health-card"><h2>出发前体检<span class="hint">' + h.list.length + ' 项' + last + '</span><button type="button" class="bk-tick ai-mini" id="health-gen">AI 检查</button></h2><div class="v8-health-prog"><div class="v8-health-bar"><i id="health-prog-fill" style="width:' + pct + '%"></i></div><span class="v8-health-prog-t" id="health-prog-t">' + doneN + ' / ' + totalN + ' 已完成</span></div>' + rows + '<div class="m-sub" id="health-note" style="margin-top:8px">' + esc(h.note || '票/酒店/证件/预约/保险，出发前逐项确认。') + '</div></div>';
   }
   function renderSchedule() {
     return withTripData(views.schedule, photoIdx, paintSchedule);
@@ -3679,30 +3731,7 @@
     return 2 * R * Math.asin(Math.sqrt(a));
   }
   function wgs2gcj(lat, lng) {
-    const a = 6378245.0, ee = 0.00669342162296594323;
-    function tLat(x, y) {
-      let ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
-      ret += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
-      ret += (20.0 * Math.sin(y * Math.PI) + 40.0 * Math.sin(y / 3.0 * Math.PI)) * 2.0 / 3.0;
-      ret += (160.0 * Math.sin(y / 12.0 * Math.PI) + 320 * Math.sin(y * Math.PI / 30.0)) * 2.0 / 3.0;
-      return ret;
-    }
-    function tLng(x, y) {
-      let ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
-      ret += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
-      ret += (20.0 * Math.sin(x * Math.PI) + 40.0 * Math.sin(x / 3.0 * Math.PI)) * 2.0 / 3.0;
-      ret += (150.0 * Math.sin(x / 12.0 * Math.PI) + 300.0 * Math.sin(x / 30.0 * Math.PI)) * 2.0 / 3.0;
-      return ret;
-    }
-    let dLat = tLat(lng - 105.0, lat - 35.0);
-    let dLng = tLng(lng - 105.0, lat - 35.0);
-    const radLat = lat / 180.0 * Math.PI;
-    let magic = Math.sin(radLat);
-    magic = 1 - ee * magic * magic;
-    const sqrtMagic = Math.sqrt(magic);
-    dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
-    dLng = (dLng * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
-    return [lat + dLat, lng + dLng];
+    return MapKit.wgs84ToGcj02(lat, lng);
   }
   function locateMe() {
     const info = $('#map-locate-info');
@@ -3885,13 +3914,15 @@
     try { if (window.__itinMap) { window.__itinMap.remove(); window.__itinMap = null; } } catch (e) { /* 忽略 */ }
     const dayIdx = (typeof state.dayIdx === 'number') ? state.dayIdx : -1;
     const order = itineraryOrder();
+    const project = MapKit.stopProjector(TRIP);
     const geo = [];
     order.forEach((o) => {
       if (dayIdx >= 0 && o.di !== dayIdx) return;
       const st = o.st; if (!st.geo) return;
       const p = String(st.geo).split(','); const lng = Number(p[0]), lat = Number(p[1]);
       if (!isFinite(lat) || !isFinite(lng)) return;
-      geo.push({ di: o.di, si: o.si, st: st, n: o.n, lat: lat, lng: lng });
+      const [displayLat, displayLng] = project(st, lat, lng);
+      geo.push({ di: o.di, si: o.si, st, n: o.n, lat: displayLat, lng: displayLng });
     });
     // 同坐标组：确定性小偏移（显示层，不改数据）
     (function () {
@@ -3947,9 +3978,10 @@
     window.__itinMap = map;
     markerMap = map;
     try { map.on('dragstart', () => { const f = document.getElementById('map-fit-trip'); if (f) f.classList.add('show'); }); } catch (e) { /* 忽略 */ }
-    let tileErrors = 0;
+    let tileErrors = 0, tileLoads = 0;
     function showTileFailHint() {
-      const c2 = $('#map-canvas');
+      if (window.__itinMap !== map) return;
+      const c2 = canvas;
       if (!c2 || c2.querySelector('.map-net-hint')) return;
       const h = document.createElement('div');
       h.className = 'map-net-hint';
@@ -3957,7 +3989,13 @@
       c2.appendChild(h);
     }
     new MapKit.CachedTileLayer('', { maxZoom: 18, attribution: MapKit.tileAttribution(),
-      onTileError: () => { tileErrors += 1; if (tileErrors >= 6) showTileFailHint(); }
+      onTileLoad: () => {
+        if (window.__itinMap !== map) return;
+        tileLoads += 1;
+        tileErrors = 0;
+        canvas.querySelector('.map-net-hint')?.remove();
+      },
+      onTileError: () => { tileErrors += 1; if (tileLoads === 0 && tileErrors >= 6) showTileFailHint(); }
     }).addTo(map);
     MapKit.addLabelLayer(map);
     // 路线：按天分段折线（不跨天）
@@ -4022,8 +4060,9 @@
         const p3 = String(st.geo).split(',');
         const iLat = Number(p3[1]), iLng = Number(p3[0]);
         if (!isFinite(iLat) || !isFinite(iLng)) return;
-        const dist = haversine(meLat, meLng, iLat, iLng);
-        if (!best || dist < best.dist) best = { dist: dist, name: st.name, lat: iLat, lng: iLng };
+        const [lat,lng] = project(st, iLat, iLng);
+        const dist = haversine(meLat, meLng, lat, lng);
+        if (!best || dist < best.dist) best = { dist, name: st.name, lat, lng };
       }));
       if (best) {
         L.polyline([[meLat, meLng], [best.lat || meLat, best.lng || meLng]], { color: '#3B82F6', weight: 2, opacity: 0.55, dashArray: '4 4' }).addTo(map);
@@ -5002,6 +5041,24 @@
 
   const aboutEmail = '2570400276@qq.com';
   const releases = [
+    {ver:'9.2.19',date:'2026-12-24',plat:'通用',title:'日记与体检备份 · AI 排版',detail:'全部备份增加日记、体检和照片索引，照片原文件需另存。AI 回复支持粗体、列表和行内代码。自定义高德底图可按行程开启 WGS-84 站点校正。'},
+{ver:'9.2.18',date:'2026-12-24',title:'iOS 适配 · 体验修复',detail:'iOS：键盘弹起自动隐藏底部栏、调整 iPad 键盘快捷按钮；文本输入框新增一键清除 ×，玻璃侧栏加模糊、底栏下移放大，浅色模式降白。通用：暖调和极简去掉玻璃模糊，暗色站点卡不再白底；出发前体检卡片全新样式（圆角勾选框 + 进度条）；AI 对话滚动条不压气泡；地图缩放按钮改圆角、底图加载成功即清除误报。'},
+{ver:'9.2.17',date:'2026-12-23',title:'启动提速 · 数据安全',detail:'取消开屏 2.1 秒强制等待，首屏就绪即进入；新增启动耗时日志；修复「清空全部数据」调用报错并等待数据库删除；修复低端机玻璃模糊降级被覆盖。'},
+{ver:'9.2.16',date:'2026-12-23',title:'玻璃 · 选中态修复',detail:'设置页选中的选项恢复绿底白字可读，分类按钮/皮肤卡强调环恢复。'},
+{ver:'9.2.15',date:'2026-12-23',title:'底部栏更透',detail:'玻璃底部 tab 栏再通透一点（渐变 .46→.26），模糊 36px 不变。'},
+{ver:'9.2.14',date:'2026-12-23',title:'底部栏玻璃模糊',detail:'底部 tab 栏改半透明玻璃 + 36px 模糊，选中药丸玻璃化。'},
+{ver:'9.2.13',date:'2026-12-23',plat:'Android',title:'状态栏真正统一',detail:'Android 11+ edge-to-edge：WebView 画到状态栏/导航栏下、系统栏透明，界面渐变延伸到状态栏；安全区桥按密度换算 CSS px。'},
+{ver:'9.2.12',date:'2026-12-23',plat:'Android',title:'全面屏适配',detail:'edge-to-edge 初版：顶栏/抽屉/底栏/弹层加安全区；状态栏/导航栏透明。'},
+{ver:'9.2.11',date:'2026-12-23',plat:'Android',title:'状态栏配色统一',detail:'玻璃皮肤的系统状态栏/导航栏颜色改为与渐变呼应（#F2EEF1/#F2F3FD），深色 #14171F/#12151D。'},
+{ver:'9.2.10',date:'2026-12-23',title:'体检标题贴合修复',detail:'「出发前体检」标题里 AI 检查胶囊与「7 项」文字拉开间距。'},
+{ver:'9.2.9',date:'2026-12-23',title:'清单行「框中框」修复',detail:'卡片内的行前检查清单/预订等条目不再各自成框，改透明行；只外层卡片是玻璃。'},
+{ver:'9.2.8',date:'2026-12-23',title:'玻璃渲染优化',detail:'嵌套在已模糊容器里的子元素取消二次 backdrop-filter；固定背景改伪元素层；视图 contain 隔离，滚动更流畅（观感保持 9.2.5）。'},
+{ver:'9.2.7',date:'2026-12-23',title:'玻璃观感回退',detail:'恢复全站毛玻璃观感（回退 9.2.6 的减模糊调优）。'},
+{ver:'9.2.6',date:'2026-12-23',title:'玻璃性能调优',detail:'减少模糊层、blur 27→18px；底部岛 blur 34→20px；去掉 fixed 背景（观感变轻，随后 9.2.7 回退）。'},
+{ver:'9.2.5',date:'2026-12-23',title:'底栏磨砂修复',detail:'底部 tab 栏加强模糊与底色，防止页面文字透出与 tab 重叠。'},
+{ver:'9.2.4',date:'2026-12-23',title:'玻璃 3.0 · 全站画风',detail:'全站玻璃化：卡片/条目/输入框/按钮/顶栏/悬浮底栏/抽屉/弹层统一毛玻璃。'},
+{ver:'9.2.3',date:'2026-12-23',title:'玻璃 2.0',detail:'彩色光斑背景 + 更透卡片 + 内外描边高光 + 彩色软阴影，深色暗玻璃。'},
+{ver:'9.2.2',date:'2026-12-23',title:'界面皮肤新增「玻璃」',detail:'设置 → 界面皮肤新增第三款「玻璃」（手动开启，默认暖调）；低端机自动关模糊。'},
     {ver:'9.2.1',date:'2026-12-22',title:'天地图注记 + 简介补全',detail:'天地图底图补上注记层（街道名/地名）；「功能介绍」补全 1.0 网页版至今的完整历程。'},
     {ver:'9.2.0',date:'2026-12-22',title:'架构收官 · 地基',detail:'翻译表集中、样式分层；构建前自动校验（语法/版本/敏感项门禁）；调试入口统一。'},
     {ver:'9.1.0',date:'2026-12-22',title:'性能与渲染纪律',detail:'列表局部更新、事件委托统一；低端机自动降级：关动画、地图无动画、天气降频。'},
@@ -5080,7 +5137,7 @@
       '<div class="v7-about-body"><p><b>逐站是本地优先的离线应用</b>：无需注册账号；行程、账单、清单、日记、照片默认仅保存在本机（localStorage / IndexedDB），卸载应用即清除。</p>'+
       '<p><b>我们收集/使用的信息</b>（仅在对应功能使用时）：①位置（天气与地图定位，发送到天气/逆地理服务）②网络状态 ③通知（本地闹钟）④照片（仅存本机）⑤AI 对话内容（发送到你自填的 AI 服务商）⑥同步数据（局域网电脑同步时发送到你指定的电脑）⑦WebDAV 备份（发送到你填写的云盘）。</p>'+
       '<p><b>第三方服务</b>：天气与地理编码 Open-Meteo；逆地理编码 BigDataCloud；地址地理编码 Photon（Komoot 公共实例）；地图底图（默认 OpenStreetMap，可自配天地图/自定义源）；AI 接口（你自填的 OpenAI 兼容服务商）；WebDAV 云盘（你自填）。以上仅传输实现功能所需的最小数据。</p>'+
-      '<p><b>数据留存与删除</b>：数据存本机；可随时「导出全部备份」带走；可在本页「删除本机全部数据」一键清除（含照片、行程、设置）。AI Key 用系统 Keystore 加密保存。</p>'+
+      '<p><b>数据留存与删除</b>：数据存本机；可随时「导出全部备份」带走；可在本页「删除本机全部数据」一键清除（含照片、行程、设置）。照片原文件需另存。' + (window.__IS_IOS__ ? 'AI Key 保存在系统 Keychain。' : window.AndroidApp ? 'AI Key 用系统 Keystore 加密保存。' : 'AI Key 保存在本机浏览器。') + '</p>'+
       '<p><b>未成年人</b>：本应用供成年人使用；未成年人使用 AI 功能需监护人同意。</p>'+
       '<p><b>联系我们</b>：'+esc(aboutEmail||'')+'。</p></div>'+
       '<div class="sync-row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="v7-btn-primary" id="about-privacy-ok">我知道了</button><button type="button" class="bk-tick" id="about-terms-btn">用户协议</button><button type="button" class="bk-tick" id="about-wipe">删除本机全部数据</button><button type="button" class="bk-tick" id="about-wipe-consent">撤回同意并清空</button></div></section>';
@@ -5130,11 +5187,12 @@
     mask.addEventListener('click',e=>{if(e.target===mask)close();});
     $('#about-lic-ok')?.addEventListener('click',close);
   }
-  function renderAbout() {
+  function platformLabel(){ try { if (window.__IS_IOS__) return 'iOS 版'; if (window.AndroidApp && typeof window.AndroidApp.insets === 'function') return 'Android 版'; return '网页 / PWA 版'; } catch (e) { return '逐站'; } }
+function renderAbout() {
     const version=esc(window.APP_VERSION||'—'),build=esc(window.APP_BUILD||'');
     views.about.innerHTML='<div class="v7-about-page">'+
       '<div class="v7-about-hero"><img src="icon-192.png" width="88" height="88" alt=""><h1>逐站</h1>'+
-      '<div><span>版本</span> '+version+'</div>'+(build?'<small>Build '+build+'</small>':'')+'</div>'+
+      '<div><span>'+platformLabel()+'</span> · 版本 '+version+'</div>'+(build?'<small>Build '+build+'</small>':'')+'</div>'+
       '<div class="card v7-about-list">'+aboutRow('about-changelog','功能介绍')+
       aboutRow('about-privacy','隐私政策')+aboutRow('about-terms','用户协议')+aboutRow('about-licenses','开源许可')+aboutRow('about-contact','联系方式',aboutEmail)+'</div>'+
       '<div class="card"><h2>升级与迁移<span class="hint">测试版 → 正式版</span></h2><div class="m-sub">旧测试版升级正式版（签名不同，不能覆盖安装）：先在旧版「我的行程 → 导出全部备份」，卸载旧版，安装正式版后「导入全部备份」。照片请一并手动留存。</div></div>'+
@@ -5146,9 +5204,10 @@
     $('#about-contact').onclick=copyAboutEmail;
   }
   function renderChangelog() {
-    views.changelog.innerHTML='<div class="card v7-chlog-list">'+releases.map(r=>
+    const head='<div class="m-sub" style="padding:10px 2px 4px">当前：'+platformLabel()+' · 版本 '+esc(window.APP_VERSION||'—')+'（跨平台通用更新；标注 Android 专属 / iOS 专属的条目只对对应平台生效）</div>';
+  views.changelog.innerHTML=head+'<div class="card v7-chlog-list">'+releases.map(r=>
       '<details class="v7-chlog-item"><summary><span class="v7-chlog-label"><strong>'+esc(r.title)+'</strong>'+
-      '<small>'+esc(r.ver)+' · <time datetime="'+r.date+'">'+r.date+'</time></small></span>'+
+      '<small>'+esc(r.ver)+' · <time datetime="'+r.date+'">'+r.date+'</time>' + (r.plat === '通用' ? ' · 通用' : r.plat ? ' · ' + esc(r.plat) + ' 专属' : '') + '</small></span>'+
       v7icon('chev','ic-16')+'</summary><p>'+esc(r.detail)+'</p></details>').join('')+'</div>';
   }
   const aboutParents={about:'settings',changelog:'about'};
@@ -5163,6 +5222,8 @@
 
   function renderSettings() {
     const mcfg = MapKit.mapCfg();
+    const mapOwner = TRIP;
+    const correctionKey = mapOwner && 'travel-app-map-wgs-' + mapOwner.id;
     views.settings.innerHTML =
       '<div class="card" style="margin-top:0"><h2>电脑同步<span class="hint">电脑跑 scripts\\travel_sync_server.js，手机与电脑同一 Wi-Fi（仅局域网）</span></h2>' +
         '<label for="sync-url">同步服务器</label>' +
@@ -5186,7 +5247,7 @@
           }).join('') +
         '</div>' +
       '</div>' +
-      '<div class="card"><h2>界面样式<span class="hint">2 款 · 点击即时切换</span></h2>' +
+      '<div class="card"><h2>界面样式<span class="hint">' + SKINS.length + ' 款 · 点击即时切换</span></h2>' +
         skinGridHtml() +
         '<div class="m-sub" style="margin-top:10px">浅色 / 深色在「外观」里调；保留「暖调」与「极简」两套。</div>' +
       '</div>' +
@@ -5210,7 +5271,7 @@
           '<input type="hidden" id="remind-adv" value="' + (remindCfg().advance || 15) + '">' +
         '</div>' +
         '<div class="m-sub" id="remind-status" style="margin-top:8px">' + (remindCfg().on ? '已为未来 21 天内的站点设置提醒（开机自动恢复）' : '关闭状态') +
-          (window.AndroidApp ? '' : '（仅安卓 App 支持通知；网页版没有）') + '</div>' +
+          (window.AndroidApp ? '' : '（通知请使用 Android 或 iOS App）') + '</div>' +
       '</div>' +
       '<div class="card"><h2>云端备份（WebDAV）<span class="hint">坚果云 / 群晖等 · 全量快照</span></h2>' +
         '<label for="wd-url">服务器地址</label>' +
@@ -5218,7 +5279,7 @@
         '<div class="sync-row" style="margin-top:8px"><input type="text" id="wd-user" class="kb-search" style="flex:1" placeholder="账号（邮箱）" value="' + esc(wdCfg().user || '') + '"><input type="password" id="wd-pass" class="kb-search" style="flex:1" placeholder="' + (wdCfg().pass ? '已保存，留空沿用' : '应用密码') + '" autocomplete="off"></div>' +
         '<div class="sync-row" style="margin-top:8px;flex-wrap:wrap"><button class="bk-tick" id="wd-save">保存</button><button class="bk-tick" id="wd-test">测试连接</button><button class="v7-btn-primary" id="wd-backup">立即备份</button><button class="bk-tick" id="wd-restore">从云端恢复</button></div>' +
         '<div class="m-sub" id="wd-status" style="margin-top:8px">' + (wdCfg().last ? '上次备份：' + esc(wdCfg().last) : '未备份过') + '</div>' +
-        '<div class="m-sub" style="margin-top:6px">备份文件为「逐站-全部备份.json」（含行程、账单、清单；不含照片与 AI Key）。恢复会替换同名行程，可撤销。坚果云请在「账号信息 → 安全选项」生成应用密码。密码明文保存在本机。</div></div>' +
+        '<div class="m-sub" style="margin-top:6px">备份文件为「逐站-全部备份.json」（含行程、账单、清单、日记、体检和照片索引，不含照片与 AI Key）。照片原文件需另存。恢复会替换同名行程，可撤销。坚果云请在「账号信息 → 安全选项」生成应用密码。密码明文保存在本机。</div></div>' +
       '<div class="card"><h2>地图底图<span class="hint">合规默认 OpenStreetMap</span></h2>' +
         '<div class="sync-row" style="flex-wrap:wrap"><select id="map-src" class="kb-search" style="flex:1">' +
           '<option value="osm"' + (mcfg.src === 'osm' ? ' selected' : '') + '>OpenStreetMap（默认 · 开源）</option>' +
@@ -5226,6 +5287,9 @@
           '<option value="custom"' + (mcfg.src === 'custom' ? ' selected' : '') + '>自定义瓦片 URL（自备服务商与 key）</option></select></div>' +
         '<div class="sync-row" id="map-tk-row" style="margin-top:8px;' + (mcfg.src === 'tianditu' ? '' : 'display:none') + '"><input type="text" id="map-tk" class="kb-search" style="flex:1" placeholder="天地图 key（tk）" value="' + esc(mcfg.tk) + '"></div>' +
         '<div class="sync-row" id="map-tpl-row" style="margin-top:8px;' + (mcfg.src === 'custom' ? '' : 'display:none') + '"><input type="text" id="map-tpl" class="kb-search" style="flex:1" placeholder="https://…/{z}/{x}/{y}（{s} 可选）" value="' + esc(mcfg.tpl) + '"></div>' +
+        (mapOwner ? '<label class="m-sub" id="map-wgs-row" style="display:' + (MapKit.isAmap(mcfg) ? 'block' : 'none') + ';margin-top:8px"><input type="checkbox" id="map-wgs"' +
+          (localStorage.getItem(correctionKey) ? ' checked' : '') + '> 高德坐标校正 · ' + esc(mapOwner.name) +
+          '（仅当已有站点均为 WGS-84 时开启，自动定位或 GCJ-02 请保持关闭）</label>' : '') +
         '<div class="m-sub" style="margin-top:6px">地图数据版权归相应服务商。离线不再下载瓦片：行程页 → 离线地图 → 生成「线路示意图」。</div></div>' +
       '<div class="card"><h2 class="ai-h">AI 助手<span class="ai-dot ' + aiDotState() + '" id="ai-dot"></span><span class="hint ai-state ' + aiDotState() + '" id="ai-status">' + aiStatusText() + '</span><button type="button" class="ai-help-btn" id="ai-help-btn">? 怎么选</button></h2>' +
         '<div class="sync-row" style="flex-wrap:wrap"><label class="hint" style="margin:0;flex-basis:100%">接口地址 Base URL</label>' +
@@ -5241,7 +5305,7 @@
           '<button type="button" class="bk-tick ai-mini" id="ai-clear">删除 Key</button><button class="bk-tick ai-mini" id="ai-save-test">保存并测试</button></div>' +
         '<div class="ai-log-head"><span id="ai-log-name">连接记录</span><span class="ai-log-tools"><button type="button" class="ai-log-toggle" id="ai-log-toggle" style="display:none">展开 ▾</button><button type="button" class="ai-log-clear" id="ai-log-clear">清空</button></span></div>' +
         '<div id="ai-log" class="ai-log"></div>' +
-        '<div class="m-sub ai-note" style="margin-top:6px">安卓 Key 使用系统 Keystore 加密保存，网页仅本次有效。请求直连你指定的 HTTPS 服务商。更换地址需重填 Key。</div>' +
+        '<div class="m-sub ai-note" style="margin-top:6px">' + (window.__IS_IOS__ ? 'iOS 版：Key 保存在系统 Keychain（仅本机）。请求直连你指定的 HTTPS 服务商。更换地址需重填 Key。' : (window.AndroidApp ? '安卓 Key 使用系统 Keystore 加密保存。请求直连你指定的 HTTPS 服务商。更换地址需重填 Key。' : '网页 / PWA 版：Key 保存在本机浏览器（仅本设备）。请求直连你指定的 HTTPS 服务商。更换地址需重填 Key。')) + '</div>' +
       '</div>' +
       '<div class="card"><h2>顶栏快捷入口<span class="hint">右上角那颗胶囊 · 单击跳转 / 长按换绑</span></h2>' +
         '<div class="sync-row"><button class="bk-tick" id="settings-topsc">换个快捷方式…</button></div>' +
@@ -5255,6 +5319,20 @@
       renderSettings();
     });
     $('#map-tk')?.addEventListener('change', (e) => { localStorage.setItem('travel-app-map-tk', e.target.value.trim()); });
+    $('#map-tpl')?.addEventListener('input', e => {
+      const row = $('#map-wgs-row');
+      if (row) row.style.display = MapKit.isAmap({src:mcfg.src,tpl:e.target.value}) ? 'block' : 'none';
+    });
+    $('#map-wgs')?.addEventListener('change', e => {
+      try {
+        if (!e.target.checked) { localStorage.removeItem(correctionKey); return; }
+        const ids = [];
+        for (const day of mapOwner.days) for (const stop of day.stops)
+          if (stop.geo && !stop.geoApprox && stop.id) ids.push(stop.id);
+        if (!ids.length) throw Error('暂无可校正的站点');
+        localStorage.setItem(correctionKey, JSON.stringify(ids));
+      } catch (err) { e.target.checked = !e.target.checked; v7Toast(err.message); }
+    });
     $('#map-tpl')?.addEventListener('change', (e) => { localStorage.setItem('travel-app-map-tpl', e.target.value.trim()); });
     const wdRead = () => ({ url: ($('#wd-url').value || '').trim(), user: ($('#wd-user').value || '').trim(), pass: ($('#wd-pass').value || '').trim() });
     const wdStatus = (msg) => { const s = $('#wd-status'); if (s) s.textContent = msg; };
@@ -5281,7 +5359,7 @@
       if (v.pass || v.user !== (cfg.user || '')) { cfg.url = v.url; cfg.user = v.user; if (v.pass) cfg.pass = v.pass; wdSave(cfg); }
       wdStatus('正在上传备份…');
       try {
-        await webdavCall('webdavPut', [v.url, v.user, pass, '逐站-全部备份.json', backupJson()]);
+        await webdavCall('webdavPut', [v.url, v.user, pass, '逐站-全部备份.json', await backupJson()]);
         const now = new Date().toLocaleString();
         const c2 = wdCfg(); c2.last = now; wdSave(c2);
         wdStatus('备份成功 · ' + now);
@@ -5297,7 +5375,7 @@
       wdStatus('正在下载备份…');
       try {
         const r = await webdavCall('webdavGet', [v.url, v.user, pass, '逐站-全部备份.json']);
-        applyBackupText(r.text);
+        await applyBackupText(r.text);
         wdStatus('恢复成功 · ' + new Date().toLocaleString());
         v7Toast('云端备份已恢复');
       } catch (e) { wdStatus('恢复失败 · ' + e.message); }
@@ -5444,7 +5522,7 @@
     if (e.ok) pr.resolve(e); else pr.reject(new Error(e.error || ('HTTP ' + (e.status || 0) + ' · ' + (e.text || '服务商请求未成功'))));
   };
   function webdavCall(method, args) {
-    if (!window.AndroidApp || !AndroidApp[method]) return Promise.reject(new Error('仅安卓 App 支持云备份'));
+    if (!window.AndroidApp || !AndroidApp[method]) return Promise.reject(new Error('云备份请使用 Android 或 iOS App'));
     return new Promise((resolve, reject) => {
       const id = 'wd_' + Date.now() + '_' + Math.random().toString(36).slice(2);
       wdPending.set(id, { resolve, reject });
@@ -5453,32 +5531,106 @@
   }
   function wdCfg() { try { return JSON.parse(localStorage.getItem('travel-app-webdav') || 'null') || {}; } catch (e) { return {}; } }
   function wdSave(cfg) { try { localStorage.setItem('travel-app-webdav', JSON.stringify(cfg)); } catch (e) { /* 忽略 */ } }
-  function backupJson() {
-    const data = { schema: 2, version: window.APP_VERSION, exportedAt: new Date().toISOString(), current: tripsData.current, trips: tripsData.items, states: Object.create(null) };
-    tripsData.items.forEach((t) => { data.states[t.name] = stateFor(t.name); });
-    return JSON.stringify(data, null, 2);
+  const backupFields = {journals:'travel-app-journal-', health:'travel-app-health-', photoIndex:'travel-app-photo-idx-'};
+  const recordObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  function checkBackupRecord(field, name, v) {
+    const valid = recordObject(v) && (
+      field === 'journals' ? Object.entries(v).every(([date, e]) =>
+        Core.dateOK(date) && recordObject(e) && typeof e.text === 'string' &&
+        Number.isInteger(e.mood) && e.mood >= -1 && e.mood <= 4) :
+      field === 'health' ? (!Object.keys(v).length || (Array.isArray(v.list) &&
+        [v.at,v.note].every(x => x == null || typeof x === 'string') &&
+        v.list.every(x => recordObject(x) && typeof x.name === 'string' &&
+          typeof x.done === 'boolean' && (x.why == null || typeof x.why === 'string')))) :
+      Object.entries(v).every(([tk, ids]) => tk.startsWith(name + '|') &&
+        /^\d+-\d+$/.test(tk.slice(name.length + 1)) && Array.isArray(ids) &&
+        ids.every(id => typeof id === 'string' && id.startsWith(tk + '|'))));
+    if (!valid) throw Error('备份记录格式无效：' + name + ' / ' + field);
+    return v;
   }
-  function applyBackupText(text) {
+  async function backupJson() {
+    await photoWrites;
+    if (restoring) throw Error('正在恢复备份');
+    const data = {schema:3, version:window.APP_VERSION, exportedAt:new Date().toISOString(),
+      current:tripsData.current, trips:Core.clone(tripsData.items), states:Object.create(null)};
+    if (data.trips.length > 200) throw Error('全部备份最多支持 200 个行程');
+    const keys = [];
+    for (const field of Object.keys(backupFields)) data[field] = Object.create(null);
+    for (const t of data.trips) {
+      data.states[t.name] = stateFor(t.name);
+      for (const prefix of Object.values(backupFields)) keys.push(prefix + t.name);
+    }
+    const records = await Store.kvSnapshot(keys);
+    for (const t of data.trips) for (const [field,prefix] of Object.entries(backupFields)) {
+      const value = records.get(prefix + t.name);
+      data[field][t.name] = checkBackupRecord(field, t.name, value === undefined ? {} : value);
+    }
+    const text = JSON.stringify(data);
+    if (new Blob([text]).size > 15*1024*1024) throw Error('备份不能超过 15 MB');
+    return text;
+  }
+  let restoring = false;
+  async function restoreRecords(records, commit) {
+    if (restoring) throw Error('正在恢复备份');
+    restoring = true;
+    try {
+      await photoWrites;
+      const before = records.size ? await Store.kvSnapshot(records.keys(), records) : null;
+      try { commit(); }
+      catch (error) {
+        if (before) {
+          try { await Store.kvSnapshot(before.keys(), before); }
+          catch (_) { throw Error('恢复失败且附加记录未能回滚，请保留备份并核对数据'); }
+        }
+        throw error;
+      }
+      return before;
+    } finally { restoring = false; }
+  }
+  async function applyBackupText(text) {
+    if (new Blob([text]).size > 15*1024*1024) throw Error('备份不能超过 15 MB');
     const b = JSON.parse(text);
-    if ((b.schema != null && b.schema !== 1 && b.schema !== 2) || !Array.isArray(b.trips) || b.trips.length > 200) throw Error('备份格式或版本不支持');
+    if (!recordObject(b) || (b.schema != null && ![1,2,3].includes(b.schema)) ||
+        !Array.isArray(b.trips) || b.trips.length > 200) throw Error('备份格式或版本不支持');
     const items = b.trips.map(Core.validateTrip), names = new Set(), states = Object.create(null);
-    for (const t of items) { if (names.has(t.name)) throw Error('备份含重复行程名'); names.add(t.name); states[t.name] = Core.validateState({ list: stateFor(t.name).list, ...(b.states?.[t.name] || {}) }); }
-    pushUndo('导入备份');
-    localStorage.batch(() => {
-      for (const t of items) { const i = tripsData.items.findIndex((x) => x.name === t.name); if (i < 0) tripsData.items.push(t); else tripsData.items[i] = t; writeState(t.name, states[t.name]); }
-      tripsData.current = names.has(b.current) ? b.current : (items[0]?.name || tripsData.current);
-      localStorage.setItem(TRIPS_KEY, JSON.stringify(tripsData));
+    const records = new Map();
+    for (const t of items) {
+      if (names.has(t.name)) throw Error('备份含重复行程名');
+      names.add(t.name);
+      states[t.name] = Core.validateState({list:stateFor(t.name).list, ...(b.states?.[t.name] || {})});
+      if (b.schema === 3) for (const [field,prefix] of Object.entries(backupFields)) {
+        const group = b[field];
+        if (!recordObject(group) || !Object.prototype.hasOwnProperty.call(group,t.name))
+          throw Error('备份缺少记录：' + field);
+        records.set(prefix + t.name, checkBackupRecord(field,t.name,group[t.name]));
+      }
+    }
+    let snapshot;
+    const before = await restoreRecords(records, () => {
+      snapshot = localStorage.snapshot();
+      const next = {...tripsData, items:tripsData.items.slice()};
+      localStorage.batch(() => {
+        for (const t of items) {
+          const i = next.items.findIndex(x => x.name === t.name);
+          if (i < 0) next.items.push(t); else next.items[i] = t;
+          writeState(t.name, states[t.name]);
+        }
+        next.current = names.has(b.current) ? b.current : (items[0]?.name || next.current);
+        localStorage.setItem(TRIPS_KEY, JSON.stringify(next));
+      });
+      Object.assign(tripsData,next);
     });
-    activateTrip(tripsData.items.find((t) => t.name === tripsData.current) || null);
+    pushUndo('导入备份', snapshot, before);
+    activateTrip(tripsData.items.find(t => t.name === tripsData.current) || null);
     refreshAll(); switchTab('overview');
   }
 
   // ── 导入全部备份（导出备份的反向恢复） ─────────
   function importAllBackup(file) {
     if(file.size>15*1024*1024){alert('备份不能超过 15 MB');return;}
-    const r=new FileReader();r.onload=()=>{try{
+    const r=new FileReader();r.onload=async()=>{try{
       if(!confirm('将替换同名行程及其记录。可以撤销。继续导入？'))return;
-      applyBackupText(r.result);
+      await applyBackupText(r.result);
       alert('备份已导入');
     }catch(e){alert('导入失败：'+e.message);}};
     r.onerror=()=>alert('文件读取失败');r.readAsText(file);
@@ -5579,8 +5731,9 @@
   ];   // v7：暖调 + 极简；v9.2.2 新增「玻璃」手动皮肤（默认不启用） */
 
   let skinUrlDone = false;
+  let __skinMem = '';
   function curSkin() {
-    try { const s = localStorage.getItem('travel-app-skin') || 'blend'; return (s === 'minimal' || s === 'glass') ? s : 'blend'; } catch (e) { return 'blend'; }
+    try { const s = __skinMem || localStorage.getItem('travel-app-skin') || 'blend'; return (s === 'minimal' || s === 'glass') ? s : 'blend'; } catch (e) { return (__skinMem === 'minimal' || __skinMem === 'glass') ? __skinMem : 'blend'; }
   }
   function applySkin() {
     let s = curSkin();
@@ -5591,6 +5744,7 @@
   }
   function setSkin(id) {
     skinUrlDone = true; // 用户手选优先，URL 里的启动皮肤不再覆盖
+    __skinMem = id; // 内存兜底：iOS file:// 下 localStorage 若不可写，皮肤切换仍即时生效
     try { localStorage.setItem('travel-app-skin', id); } catch (e) { /* 忽略 */ }
     applySkin();
     if (state.tab === 'settings') renderSettings();
@@ -5762,6 +5916,8 @@
   // 导致 position:fixed;bottom:0 的元素落到屏幕外 → 用差值补偿
   function fixFixedBottom() {
     try {
+      // v9.2.18 iOS：iOS 键盘只缩 visualViewport，不能拿它抬高底栏（会把底栏顶到页面中间盖住输入框）
+      if (window.__IS_IOS__) { document.documentElement.style.setProperty('--fixed-bottom', '0px'); return; }
       const vv = window.visualViewport;
       const h = vv ? vv.height : window.innerHeight;
       const diff = Math.max(0, Math.round(window.innerHeight - h));
@@ -5771,6 +5927,21 @@
   if (window.addEventListener) {
     window.addEventListener('resize', fixFixedBottom);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', fixFixedBottom);
+  }
+  // v9.2.18 iOS：键盘弹起时给 html 加 kb-open → CSS 隐藏底部 tab 栏（弹出输入法时底部栏上移盖住输入框的 bug）
+  function updateIosKeyboardClass() {
+    try {
+      if (!window.__IS_IOS__) return;
+      const vv = window.visualViewport;
+      const kb = vv ? (window.innerHeight - vv.height > 120) : false;
+      document.documentElement.classList.toggle('kb-open', kb);
+    } catch (e) { /* 忽略 */ }
+  }
+  if (window.__IS_IOS__ && window.addEventListener) {
+    window.addEventListener('resize', updateIosKeyboardClass);
+    window.addEventListener('focusin', function () { setTimeout(updateIosKeyboardClass, 350); });
+    window.addEventListener('focusout', function () { setTimeout(updateIosKeyboardClass, 350); });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', updateIosKeyboardClass);
   }
 
   // ── 顶栏 v7：标题=当前页名；右侧=可自定义「快捷入口胶囊」（单击跳转 / 长按换绑） ──
@@ -5989,17 +6160,19 @@
     try { history.replaceState(null, '', '#' + tab); } catch (e) { /* file:// 下无碍 */ }
   }
 
-  function refreshAll() {
+  function refreshAll(startup = false) {
     $('#brand-trip').textContent = TRIP ? TRIP.name : '没有行程';
     try { renderTopShortcut(); } catch (e) { /* 忽略 */ }
     document.title = '逐站' + (TRIP ? ' · ' + TRIP.name : '');
     const sideVer = $('#side-ver');
     if (sideVer) sideVer.textContent = I18N.version[curLang() === 'en' ? 'en' : 'zh'](window.APP_VERSION || '');
     renderTripsNav();
-    renderTrips();
+    if (!startup) renderTrips();
     if (!TRIP) return;
     loadDone();recordLoad();
     try { syncBookingExpenses(false); } catch (e) { /* 忽略 */ }
+    // Cold start dispatches once through switchTab after resolving the URL.
+    if (startup) return;
     renderOverview();
     renderSchedule();
     renderRecord();
@@ -6124,8 +6297,7 @@
   bootMark('theme_ready');
   syncLoadUrl();
   bootMark('refresh_start');
-  refreshAll();
-  bootMark('refresh_end');
+  refreshAll(true);
   migrateLegacyKv().catch(() => {});
   const initial = (location.hash || '').replace('#', '');
   if (!TRIP && !['about','changelog'].includes(initial)) {
@@ -6137,6 +6309,7 @@
   }
   try { const ti = todayDayIdx(); state.dayIdx = ti >= 0 ? ti : -1; } catch (e) { /* 忽略 */ }
   switchTab(state.tab);
+  bootMark('refresh_end');
   fixFixedBottom();
   localStorage.markReady();
   if(window.AndroidApp?.finishUpgrade&&!AndroidApp.finishUpgrade())throw Error('升级未保存');

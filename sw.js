@@ -1,6 +1,6 @@
 // 逐站 Service Worker —— 壳缓存（网络优先，离线回退缓存）
 // 仅 https / localhost 下生效（iOS PWA 离线需要）
-const CACHE = 'travel-shell-v9.2.17';
+const CACHE = 'travel-shell-v9.2.19';
 const SHELL = [
   './pwa-notice.js',
   './', './index.html', './style.css', './v7.css', './app.js', './core.js', './bootstrap.js', './ai-client.js', './map.js', './store.js',
